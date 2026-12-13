@@ -1,0 +1,13 @@
+{% macro field(f, rows=None) %}
+<div class="form-row">
+    {{ f.label }}
+    {% if rows %}
+        {{ f(rows=rows) }}
+    {% else %}
+        {{ f() }}
+    {% endif %}
+    {% for error in f.errors %}
+        <span class="form-error">{{ error }}</span>
+    {% endfor %}
+</div>
+{% endmacro %}

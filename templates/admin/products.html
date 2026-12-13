@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="admin-page">
+    <div class="page-head">
+        <h1>Products</h1>
+        <a href="{{ url_for('admin.product_new') }}" class="admin-btn">Add product</a>
+    </div>
+
+    {% if products %}
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Photo</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Old price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td><span class="thumb-sm">{% if p.image %}<img src="{{ url_for('static', filename=p.image|imgpath) }}" alt="">{% endif %}</span></td>
+                    <td>{{ p.name }}<br><span class="muted ref">{{ p.short_id }}</span></td>
+                    <td>{{ p.price|naira }}</td>
+                    <td>{% if p.old_price %}{{ p.old_price|naira }}{% else %}-{% endif %}</td>
+                    <td>
+                        {% if not p.in_stock %}
+                        <span class="badge badge-out">{{ p.stock_status }}</span>
+                        {% elif p.qty <= 5 %}
+                        <span class="badge badge-low">{{ p.stock_status }}</span>
+                        {% else %}
+                        <span class="badge badge-ok">{{ p.qty }} in stock</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions">
+                        <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="admin-link">Edit</a>
+                        <form method="POST" action="{{ url_for('admin.product_delete', product_id=p.id) }}" onsubmit="return confirm('Delete {{ p.name }}?');">
+                            {{ delete_form.hidden_tag() }}
+                            <button type="submit" class="admin-link danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No products yet. Add your first one.</p>
+    {% endif %}
+</div>
+{% endblock %}

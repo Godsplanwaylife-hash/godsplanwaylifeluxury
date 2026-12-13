@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_shop.html" import field, password, auth_art %}
+
+{% block content %}
+<section class="auth">
+    {{ auth_art("Fresh start.") }}
+    <div class="auth-form">
+        <p class="label">Reset password</p>
+        <h2 class="form-title">New password</h2>
+        <p class="muted lead">Enter the 6 digit code we sent to <b>{{ email }}</b> and pick a new password.</p>
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+            {{ field(form.code) }}
+            {{ password(form.password, strength=True) }}
+            {{ password(form.confirm_password) }}
+            {{ form.submit(class="btn btn-primary btn-block magnetic") }}
+        </form>
+        <p class="muted switch"><a href="{{ url_for('forgot') }}" class="link">Send a new code</a></p>
+    </div>
+</section>
+{% endblock %}

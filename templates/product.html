@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_shop.html" import card %}
+
+{% block content %}
+<section class="page-head">
+    <p class="label">The collection</p>
+    <h1 data-split>The drip</h1>
+    <p>Watches, shades and caps. The dope swag we sell alongside our own Waylife pieces.</p>
+</section>
+
+<div class="toolbar">
+    <label class="search">
+        <span aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Search watches, shades, caps" autocomplete="off">
+    </label>
+    <button type="button" class="chip on" data-filter="all">All</button>
+    <button type="button" class="chip" data-filter="stock">In stock</button>
+    <button type="button" class="chip" data-filter="sale">On sale</button>
+    <select id="sort" class="select" aria-label="Sort">
+        <option value="default">Featured</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+        <option value="name">Name A to Z</option>
+    </select>
+    <span class="count" id="shop-count">{{ products|length }} {{ 'piece' if products|length == 1 else 'pieces' }}</span>
+</div>
+
+<section class="section section-tight">
+    <div class="grid" id="shop">
+        {% for p in products %}{{ card(p) }}{% endfor %}
+    </div>
+    <div class="empty" id="shop-empty" {% if products %}hidden{% endif %}>
+        <h2>Nothing found.</h2>
+        <p class="muted">Try a different search or filter.</p>
+    </div>
+</section>
+
+<div class="modal" id="quick" aria-hidden="true">
+    <div class="modal-box">
+        <button type="button" class="modal-close" data-close aria-label="Close">✕</button>
+        <div class="q-media"></div>
+        <div class="q-body">
+            <p class="stock ok"><i></i><span></span></p>
+            <h2 class="q-title"></h2>
+            <p class="big-price"><span class="q-price"></span><s class="q-old"></s></p>
+            <p class="q-desc muted"></p>
+            <form method="POST" class="q-form" data-unit="0" data-ajax>
+                <div class="buy">
+                    <div class="stepper" data-stepper data-max="1">
+                        <button type="button" data-dec>−</button>
+                        <input type="number" name="quantity" value="1" min="1" readonly>
+                        <button type="button" data-inc>+</button>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add to cart</button>
+                </div>
+            </form>
+            <a class="link q-link" href="#">View full details →</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

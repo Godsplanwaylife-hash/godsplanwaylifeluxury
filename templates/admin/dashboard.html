@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="admin-page">
+    <h1>Admin Dashboard</h1>
+
+    <div class="stat-grid">
+        <div class="stat-card">
+            <span class="stat-label">REVENUE</span>
+            <span class="stat-value">{{ revenue|naira }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">ORDERS</span>
+            <span class="stat-value">{{ order_count }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">PRODUCTS</span>
+            <span class="stat-value">{{ product_count }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">CUSTOMERS</span>
+            <span class="stat-value">{{ user_count }}</span>
+        </div>
+    </div>
+
+    <div class="admin-columns">
+        <section class="admin-panel">
+            <h2>Out of stock</h2>
+            {% if out_of_stock %}
+            <ul class="stock-list">
+                {% for p in out_of_stock %}
+                <li>
+                    <span>{{ p.name }}</span>
+                    <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="admin-link">Restock</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="muted">Nothing is out of stock.</p>
+            {% endif %}
+        </section>
+
+        <section class="admin-panel">
+            <h2>Low stock</h2>
+            {% if low_stock %}
+            <ul class="stock-list">
+                {% for p in low_stock %}
+                <li>
+                    <span>{{ p.name }} <span class="badge badge-low">{{ p.qty }} left</span></span>
+                    <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="admin-link">Restock</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="muted">No products are running low.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="admin-panel">
+        <h2>Recent orders</h2>
+        {% if recent_orders %}
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.full_name }}</td>
+                        <td>{{ order.total|naira }}</td>
+                        <td>{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                        <td><a href="{{ url_for('admin.order_detail', order_id=order.id) }}" class="admin-link">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">No orders yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

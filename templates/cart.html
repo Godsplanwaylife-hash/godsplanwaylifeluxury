@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_shop.html" import img %}
+
+{% block content %}
+<section class="page-head">
+    <p class="label">Your bag</p>
+    <h1 data-split>Your cart</h1>
+</section>
+
+{% if cart_items %}
+{% set blocked = cart_items|rejectattr('available')|list %}
+<div class="cart" id="cart-page">
+    <div class="cart-list">
+        {% for item in cart_items %}
+        <article class="cart-row reveal" data-row data-max="{{ item.product.qty }}" data-price="{{ item.product.price }}">
+            <a class="cart-media" href="{{ url_for('product_detail', product_uuid=item.product.uuid) }}">{{ img(item.product) }}</a>
+            <div>
+                <h3>{{ item.product.name }}</h3>
+                <p class="muted">{{ item.product.price|naira }} each</p>
+                <p class="warn" data-warn {% if item.available %}hidden{% endif %}>Only {{ item.product.qty }} left in stock. Lower the quantity.</p>
+                <div class="row-actions">
+                    <div class="stepper small">
+                        <form method="POST" action="{{ url_for('update_cart', product_id=item.product.id) }}" data-cart-form>
+                            <input type="hidden" name="delta" value="-1">
+                            <button type="submit" aria-label="One less">−</button>
+                        </form>
+                        <span class="qty" data-q>{{ item.quantity }}</span>
+                        <form method="POST" action="{{ url_for('update_cart', product_id=item.product.id) }}" data-cart-form>
+                            <input type="hidden" name="delta" value="1">
+                            <button type="submit" aria-label="One more">+</button>
+                        </form>
+                    </div>
+                    <form method="POST" action="{{ url_for('remove_from_cart', product_id=item.product.id) }}" data-cart-form>
+                        <button type="submit" class="link">Remove</button>
+                    </form>
+                </div>
+            </div>
+            <div class="cart-sub" data-sub>{{ item.subtotal|naira }}</div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <aside class="summary">
+        <h2>Summary</h2>
+        <div class="sum-row"><span>Subtotal</span><b data-total>{{ total|naira }}</b></div>
+        <a class="btn btn-primary btn-block magnetic {{ 'is-off' if blocked }}" data-checkout href="{{ url_for('checkout') }}">Checkout</a>
+        <a class="link-light" href="{{ url_for('product') }}">Keep shopping</a>
+    </aside>
+</div>
+{% else %}
+<section class="empty">
+    <h2>Your cart is empty.</h2>
+    <p class="muted">Pieces you add will show up here.</p>
+    <a href="{{ url_for('product') }}" class="btn btn-primary">Browse the drip</a>
+</section>
+{% endif %}
+{% endblock %}

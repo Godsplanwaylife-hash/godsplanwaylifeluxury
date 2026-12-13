@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="admin-page">
+    <div class="page-head">
+        <h1>Unreleased items</h1>
+        <a href="{{ url_for('admin.unreleased_new') }}" class="admin-btn">Add unreleased item</a>
+    </div>
+
+    {% if items %}
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Photo</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Available</th>
+                    <th>Button</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><span class="thumb-sm">{% if item.image %}<img src="{{ url_for('static', filename=item.image|imgpath) }}" alt="">{% endif %}</span></td>
+                    <td>{{ item.name }}<br><span class="muted ref">{{ item.short_id }}</span></td>
+                    <td>${{ item.price }}</td>
+                    <td>{{ item.qty }}</td>
+                    <td>{{ item.button }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('admin.unreleased_edit', item_id=item.id) }}" class="admin-link">Edit</a>
+                        <form method="POST" action="{{ url_for('admin.unreleased_delete', item_id=item.id) }}" onsubmit="return confirm('Delete {{ item.name }}?');">
+                            {{ delete_form.hidden_tag() }}
+                            <button type="submit" class="admin-link danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No unreleased items yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

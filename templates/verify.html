@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_shop.html" import auth_art %}
+
+{% block content %}
+<section class="auth">
+    {{ auth_art("Almost in.") }}
+    <div class="auth-form">
+        <p class="label">Step 2 of 2</p>
+        <h2 class="form-title">Check your Gmail</h2>
+        <p class="muted">We sent a 6 digit code to <b>{{ email }}</b>. It expires in 10 minutes.</p>
+
+        <form method="POST" novalidate class="otp-form">
+            {{ form.hidden_tag() }}
+            <div class="otp" data-otp>
+                {% for _ in range(6) %}<input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit {{ loop.index }}">{% endfor %}
+            </div>
+            {{ form.code(type='hidden', id='otp-value') }}
+            {% for e in form.code.errors %}<span class="err">{{ e }}</span>{% endfor %}
+            {{ form.submit(class="btn btn-primary btn-block magnetic") }}
+        </form>
+
+        <form method="POST" action="{{ url_for('verify_resend') }}" class="resend">
+            <span class="muted">Did not get it?</span>
+            <button type="submit" class="link" data-resend data-wait="30">Send a new code</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

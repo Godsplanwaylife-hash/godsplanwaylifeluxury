@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="admin-page">
+  <div class="page-head">
+    <h1>Orders</h1>
+  </div>
+
+  <p class="order-filters">
+    <a class="admin-link" href="{{ url_for('admin.orders') }}">All</a> ·
+    <a class="admin-link" href="{{ url_for('admin.orders', status='pending') }}">Awaiting payment</a> ·
+    <a class="admin-link" href="{{ url_for('admin.orders', status='paid') }}">Paid</a> ·
+    <a class="admin-link" href="{{ url_for('admin.orders', status='delivered') }}">Delivered</a>
+  </p>
+
+  {% if orders %}
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td>#{{ order.id }}</td>
+          <td>{{ order.full_name }}<br><small>{{ order.email }}</small></td>
+          <td>{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+          <td>{{ order.total|naira }}</td>
+          <td><span class="badge {{ order.status_class }}">{{ order.status_label }}</span></td>
+          <td><a class="admin-link" href="{{ url_for('admin.order_detail', order_id=order.id) }}">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="admin-panel"><p>No orders here yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_shop.html" import field %}
+
+{% block content %}
+<section class="page-head">
+    <p class="label">Almost there</p>
+    <h1 data-split>Checkout</h1>
+</section>
+
+<div class="cart">
+    <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.full_name) }}
+        {{ field(form.email) }}
+        {{ field(form.address, rows=4) }}
+        {{ form.submit(class="btn btn-primary btn-block magnetic") }}
+    </form>
+
+    <aside class="summary">
+        <h2>Your order</h2>
+        {% for item in cart_items %}
+        <div class="sum-row small"><span>{{ item.quantity }} × {{ item.product.name }}</span><b>{{ item.subtotal|naira }}</b></div>
+        {% endfor %}
+        <div class="sum-row"><span>Total</span><b>{{ total|naira }}</b></div>
+    </aside>
+</div>
+{% endblock %}

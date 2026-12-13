@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "admin/_macros.html" import field %}
+{% from "admin/_photos.html" import photos %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="admin-page narrow">
+    <h1>{{ title }}</h1>
+
+    <form method="POST" enctype="multipart/form-data" class="admin-form" novalidate>
+        {{ form.hidden_tag() }}
+        {{ photos(form, item) }}
+        {{ field(form.name) }}
+        {{ field(form.price) }}
+        {{ field(form.old_price) }}
+        {{ field(form.qty) }}
+        {{ field(form.description, rows=5) }}
+        {{ field(form.button) }}
+
+        <div class="form-actions">
+            {{ form.submit(class="admin-btn") }}
+            <a href="{{ url_for('admin.products') }}" class="admin-link">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

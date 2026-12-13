@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="admin-page">
+    <a href="{{ url_for('admin.users') }}" class="admin-link">&larr; All users</a>
+    <h1>{{ user.full_name }}</h1>
+
+    <div class="stat-grid">
+        <div class="stat-card">
+            <span class="stat-label">EMAIL</span>
+            <span class="stat-small">{{ user.email }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">JOINED</span>
+            <span class="stat-small">{{ user.created_at.strftime('%d %b %Y') }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">ORDERS</span>
+            <span class="stat-value">{{ orders|length }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">TOTAL SPENT (PAID)</span>
+            <span class="stat-value">{{ total_spent|naira }}</span>
+        </div>
+    </div>
+
+    <section class="admin-panel">
+        <h2>Order history</h2>
+        {% if orders %}
+        {% for order in orders %}
+        <div class="order-block">
+            <div class="order-block-head">
+                <a href="{{ url_for('admin.order_detail', order_id=order.id) }}" class="admin-link">{{ order.reference }}</a>
+                <span class="status {{ order.status }}">{{ order.status_label }}</span>
+                <span class="muted">{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+                <strong>{{ order.total|naira }}</strong>
+            </div>
+            <ul class="item-list">
+                {% for item in order.items %}
+                <li>{{ item.quantity }} x {{ item.product_name }} <span class="muted">({{ item.unit_price|naira }} each)</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="muted">This user has not placed any orders yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

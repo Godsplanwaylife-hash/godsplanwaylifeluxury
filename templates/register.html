@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_shop.html" import field, password, auth_art %}
+
+{% block content %}
+<section class="auth">
+    {{ auth_art("Join the Waylife.") }}
+    <div class="auth-form">
+        <p class="label">New member</p>
+        <h2 class="form-title">Sign up</h2>
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+            {{ field(form.username) }}
+            {{ field(form.email) }}
+            {{ field(form.gender) }}
+            {{ password(form.password, strength=True) }}
+            {{ password(form.confirm_password) }}
+            {{ form.submit(class="btn btn-primary btn-block magnetic") }}
+        </form>
+        <p class="muted switch">Already a member? <a href="{{ url_for('login') }}" class="link">Log in</a></p>
+    </div>
+</section>
+{% endblock %}

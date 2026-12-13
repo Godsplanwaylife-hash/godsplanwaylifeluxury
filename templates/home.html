@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "_shop.html" import card, icon, art, img %}
+
+{% block body_class %}home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <a class="badge magnetic" href="{{ url_for('product') }}" aria-label="Shop the collection">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+            <text><textPath href="#circ">SHOP THE DROP • SHOP THE DROP • SHOP THE DROP • </textPath></text>
+        </svg>
+        <span>→</span>
+    </a>
+
+    <p class="hero-eyebrow">God's Plan Waylife Luxury</p>
+
+    <h1>
+        <span class="line" data-split>Your style.</span>
+        <span class="line outline" data-split>Your statement.</span>
+    </h1>
+
+    <div class="hero-foot">
+        <p class="hero-copy">Discover fashion that speaks before you do. Explore our latest collection of luxury clothing, accessories, and everyday essentials.</p>
+        <div class="hero-cta">
+            <a href="{{ url_for('product') }}" class="btn btn-primary magnetic">Shop collection</a>
+            {% if not current_user %}
+            <a href="{{ url_for('register') }}" class="btn btn-ghost">Sign up</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="strip" aria-hidden="true">
+    <div class="strip-track">
+        {% for _ in range(4) %}
+        <span>Watches</span><span>Shades</span><span>Caps</span><span>Drip</span><span>Dope</span><span>Swag</span>
+        {% endfor %}
+    </div>
+</div>
+
+<section class="section">
+    <div class="section-head">
+        <h2 class="reveal">Shop by<br>category</h2>
+    </div>
+    <div class="cats">
+        <a href="{{ url_for('product') }}" class="reveal c-shades">Shades <i>→</i></a>
+        <a href="{{ url_for('product') }}" class="reveal c-caps">Caps <i>→</i></a>
+        <a href="{{ url_for('product') }}" class="reveal c-watches">Watches <i>→</i></a>
+    </div>
+</section>
+
+{% if featured %}
+<section class="section">
+    <div class="section-head">
+        <h2 class="reveal">New<br>arrivals</h2>
+        <a href="{{ url_for('product') }}" class="link">View all →</a>
+    </div>
+    <div class="rail" data-drag>
+        {% for p in featured %}{{ card(p, quick=False) }}{% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="brand">
+    <p class="label reveal">What is Waylife</p>
+
+    <h2 class="brand-word" aria-label="Waylife">
+        <span class="bw bw-way">Way</span>
+        <span class="bw bw-life">Life</span>
+    </h2>
+
+    <div class="brand-defs">
+        <div class="def reveal">
+            <b>Way</b>
+            <p>The path you choose. Your direction, your taste, the angle you walk into every room with.</p>
+        </div>
+        <div class="def reveal">
+            <b>Life</b>
+            <p>Lived out loud. Style is not an event. It is how you show up every single day.</p>
+        </div>
+    </div>
+
+    <p class="scrub" data-scrub>Waylife is a way of living, dressed with intent. We hand pick the watches, shades and caps that give your drip its edge, and we are designing our own pieces for people who treat style as a statement. Nothing loud for the sake of it. Everything chosen to speak before you do.</p>
+
+    <div class="pillars">
+        <a class="pillar reveal" href="{{ url_for('product') }}">
+            <span class="num">01</span>
+            <h3>The Shop</h3>
+            <p>Watches, shades, caps. The drip and dope swag we pick from the best, ready to wear now.</p>
+            <i>→</i>
+        </a>
+        <a class="pillar dark reveal" href="{{ url_for('unreleased') }}">
+            <span class="num">02</span>
+            <h3>Unreleased</h3>
+            <p>Waylife originals. Our own pieces, dropping soon. See them before everyone else.</p>
+            <i>→</i>
+        </a>
+    </div>
+</section>
+
+<section class="band live">
+    <div class="live-bg" aria-hidden="true">
+        <span class="orb o1"></span>
+        <span class="orb o2"></span>
+        <span class="orb o3"></span>
+        <div class="rows">
+            <div class="row"><div>{% for _ in range(6) %}<span>Drip</span><span>Dope</span><span>Swag</span><span>Aura</span>{% endfor %}</div></div>
+            <div class="row rev"><div>{% for _ in range(6) %}<span>Waylife</span><span>Luxury</span><span>Statement</span><span>Style</span>{% endfor %}</div></div>
+            <div class="row"><div>{% for _ in range(6) %}<span>Shades</span><span>Caps</span><span>Watches</span><span>Originals</span>{% endfor %}</div></div>
+        </div>
+        <div class="float f1" data-parallax="30">{{ icon('shades') }}</div>
+        <div class="float f2" data-parallax="-40">{{ icon('watch') }}</div>
+        <div class="float f3" data-parallax="24">{{ icon('cap') }}</div>
+        <div class="float f4" data-parallax="-28">{{ icon('bag') }}</div>
+    </div>
+    <div class="band-inner">
+        <p class="label">The Waylife experience</p>
+        <h2 data-split>Fashion that defines you.</h2>
+        <a href="{{ url_for('product') }}" class="btn btn-primary magnetic">Shop Collection</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_shop.html" import img %}
+
+{% block content %}
+{% set state = 'out' if not product.in_stock else ('low' if product.qty <= 5 else 'ok') %}
+<section class="detail">
+    <div class="detail-gallery">
+        <div class="detail-media" data-zoom>
+            {% if product.images %}
+            <span class="ph">{{ product.name[:2]|upper }}</span>
+            <img id="main-photo" src="{{ url_for('static', filename=product.images[0]|imgpath) }}" alt="{{ product.name }}" onerror="this.remove()">
+            {% else %}
+            <span class="ph">{{ product.name[:2]|upper }}</span>
+            {% endif %}
+            {% if not product.in_stock %}<span class="tag tag-out">Sold out</span>
+            {% elif product.discount %}<span class="tag tag-sale">-{{ product.discount }}%</span>{% endif %}
+        </div>
+        {% if product.images|length > 1 %}
+        <div class="thumbs">
+            {% for name in product.images %}
+            <button type="button" class="thumb {{ 'on' if loop.first }}" data-thumb="{{ url_for('static', filename=name|imgpath) }}" aria-label="Photo {{ loop.index }}">
+                <img src="{{ url_for('static', filename=name|imgpath) }}" alt="">
+            </button>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="detail-info">
+        <a href="{{ url_for('product') }}" class="link">← Back to the drip</a>
+        <h1 data-split>{{ product.name }}</h1>
+
+        <p class="big-price">
+            <span>{{ product.price|naira }}</span>
+            {% if product.discount %}<s>{{ product.old_price|naira }}</s>{% endif %}
+        </p>
+
+        <p class="stock {{ state }}"><i></i><span>{{ product.stock_status }}</span></p>
+
+        <p class="muted">{{ product.description }}</p>
+
+        {% if product.in_stock %}
+        <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}" data-unit="{{ product.price }}" data-ajax>
+            <div class="buy">
+                <div class="stepper" data-stepper data-max="{{ product.qty }}">
+                    <button type="button" data-dec>−</button>
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product.qty }}" readonly>
+                    <button type="button" data-inc>+</button>
+                </div>
+                <button type="submit" class="btn btn-primary magnetic">{{ product.button or 'Add to cart' }} · ₦<span data-total>{{ '{:,}'.format(product.price) }}</span></button>
+            </div>
+        </form>
+        {% else %}
+        <div class="buy"><button type="button" class="btn btn-primary" disabled>Sold out</button></div>
+        {% endif %}
+
+        <p class="muted ref">Ref {{ product.uuid }}</p>
+        <button type="button" class="link" data-copy>Copy link</button>
+    </div>
+</section>
+{% endblock %}

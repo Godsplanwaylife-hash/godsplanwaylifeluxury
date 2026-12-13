@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="admin-page">
+  <div class="page-head">
+    <h1>Order #{{ order.id }}</h1>
+    <a class="admin-link" href="{{ url_for('admin.orders') }}">← All orders</a>
+  </div>
+
+  <div class="admin-columns">
+    <div class="admin-panel">
+      <h2>CUSTOMER</h2>
+      <p><strong>{{ order.full_name }}</strong></p>
+      <p>{{ order.email }}</p>
+      <p class="address">{{ order.address }}</p>
+      <p><small>Placed {{ order.created_at.strftime('%d %b %Y, %H:%M') }}</small></p>
+    </div>
+
+    <div class="admin-panel">
+      <h2>STATUS</h2>
+      <p><span class="badge {{ order.status_class }}">{{ order.status_label }}</span></p>
+      {% if order.paid_at %}<p><small>Paid on {{ order.paid_at.strftime('%d %b %Y, %H:%M') }}</small></p>{% endif %}
+      {% if order.delivered_at %}<p><small>Delivered on {{ order.delivered_at.strftime('%d %b %Y, %H:%M') }}</small></p>{% endif %}
+
+      {% if order.status == 'pending' %}
+      <p>Customer has not been confirmed as paid. After they pay on WhatsApp, confirm it here.</p>
+      <form method="post" action="{{ url_for('admin.order_paid', order_id=order.id) }}">
+        {{ action_form.hidden_tag() }}
+        <button type="submit" class="admin-btn">Confirm payment received</button>
+      </form>
+      {% elif order.status == 'paid' %}
+      <p>Payment confirmed. Mark it delivered once the customer has received the items.</p>
+      <form method="post" action="{{ url_for('admin.order_delivered', order_id=order.id) }}">
+        {{ action_form.hidden_tag() }}
+        <button type="submit" class="admin-btn">Mark as delivered</button>
+      </form>
+      {% else %}
+      <p>This order is complete.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="admin-panel">
+    <h2>ITEMS</h2>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+        <tbody>
+          {% for item in order.items %}
+          <tr>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unit_price|naira }}</td>
+            <td>{{ item.subtotal|naira }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Total: {{ order.total|naira }}</strong></p>
+  </div>
+</div>
+{% endblock %}

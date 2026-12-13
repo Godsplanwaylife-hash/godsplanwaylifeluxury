@@ -1,0 +1,133 @@
+{% macro img(p) %}
+<span class="ph">{{ p.name[:2]|upper }}</span>
+{% if p.image %}<img src="{{ url_for('static', filename=p.image|imgpath) }}" alt="{{ p.name }}" loading="lazy" onerror="this.remove()">{% endif %}
+{% if p.image2 %}<img class="alt" src="{{ url_for('static', filename=p.image2|imgpath) }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
+{% endmacro %}
+
+{% macro icon(name) %}
+{% if name == 'shades' %}
+<svg viewBox="0 0 120 56" fill="currentColor"><path d="M4 10h112v6h-6c-2 20-10 34-26 34-14 0-20-10-22-22h-8c-2 12-8 22-22 22-16 0-24-14-26-34H4z"/></svg>
+{% elif name == 'watch' %}
+<svg viewBox="0 0 100 150" fill="currentColor"><rect x="32" y="2" width="36" height="40" rx="8"/><rect x="32" y="108" width="36" height="40" rx="8"/><circle cx="50" cy="75" r="34"/><g stroke="#0e0e0e" stroke-width="4" stroke-linecap="round"><path d="M50 75V54M50 75l14 8"/></g></svg>
+{% elif name == 'cap' %}
+<svg viewBox="0 0 150 90" fill="currentColor"><path d="M22 66C22 28 52 8 84 8s44 24 44 58z"/><path d="M8 68h82c26 0 46 6 54 16H8z"/></svg>
+{% elif name == 'bag' %}
+<svg viewBox="0 0 100 110" fill="currentColor"><rect x="10" y="38" width="80" height="68" rx="10"/><path d="M32 38v-8a18 18 0 0 1 36 0v8" fill="none" stroke="currentColor" stroke-width="7"/></svg>
+{% endif %}
+{% endmacro %}
+
+{% macro art(name, c='#ff4b1f', t='#0e0e0e') %}
+{% if name == 'tee' %}
+<svg viewBox="0 0 200 250" style="--c:{{ c }};--t:{{ t }};stroke:var(--art-line,#0e0e0e)" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 38V26a10 10 0 1 1 10 10"/>
+    <path d="M100 36L26 84c-6 4-2 10 4 10h140c6 0 10-6 4-10z"/>
+    <path d="M62 94L28 114l16 30 20-10v84h72v-84l20 10 16-30-34-20c-8 14-24 22-38 22s-30-8-38-22z" fill="var(--c)"/>
+    <text x="100" y="172" text-anchor="middle" font-family="Syne,Arial Black,sans-serif" font-weight="800" font-size="12" letter-spacing="1.5" fill="var(--t)" stroke="none">WAYLIFE</text>
+    <text x="100" y="186" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6" letter-spacing="3" fill="var(--t)" stroke="none">LUXURY</text>
+</svg>
+{% elif name == 'hoodie' %}
+<svg viewBox="0 0 220 260" style="--c:{{ c }};--t:{{ t }};stroke:var(--art-line,#0e0e0e)" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M110 40V28a10 10 0 1 1 10 10"/>
+    <path d="M110 38L30 88c-6 4-2 10 4 10h152c6 0 10-6 4-10z"/>
+    <path d="M70 100L30 128l12 50 24-8v62h88v-62l24 8 12-50-40-28Q110 132 70 100z" fill="var(--c)"/>
+    <path d="M70 100Q110 38 150 100Q110 130 70 100z" fill="var(--c)"/>
+    <path d="M88 100Q110 74 132 100Q110 114 88 100z" fill="rgba(14,14,14,.4)"/>
+    <path d="M102 114v26M118 114v26"/>
+    <path d="M82 196h56v34H82z"/>
+    <text x="110" y="176" text-anchor="middle" font-family="Syne,Arial Black,sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="var(--t)" stroke="none">WAYLIFE</text>
+</svg>
+{% elif name == 'sneaker' %}
+<svg viewBox="0 0 240 120" style="--c:{{ c }};--t:{{ t }};stroke:var(--art-line,#0e0e0e)" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 92H226Q236 92 234 104Q232 114 220 114H24Q8 114 8 100z" fill="#f6f2e9"/>
+    <path d="M12 92V62Q12 50 26 50H64L84 70H108L126 52Q170 34 204 66Q232 76 232 92z" fill="var(--c)"/>
+    <path d="M90 58l10 10M102 50l10 10M114 44l10 10"/>
+    <path d="M150 84Q176 64 206 74" stroke="#f6f2e9" stroke-width="6"/>
+    <text x="40" y="82" font-family="Syne,Arial Black,sans-serif" font-weight="800" font-size="11" letter-spacing="1.5" fill="var(--t)" stroke="none">WAYLIFE</text>
+</svg>
+{% endif %}
+{% endmacro %}
+
+{% macro card(p, quick=True) %}
+<article class="card reveal"
+    data-name="{{ (p.name ~ ' ' ~ p.description)|lower }}"
+    data-price="{{ p.price }}"
+    data-old="{{ p.old_price or '' }}"
+    data-stock="{{ 1 if p.in_stock else 0 }}"
+    data-sale="{{ 1 if p.discount else 0 }}"
+    data-title="{{ p.name }}"
+    data-desc="{{ p.description }}"
+    data-img="{{ url_for('static', filename=p.image|imgpath) if p.image else '' }}"
+    data-status="{{ p.stock_status }}"
+    data-qty="{{ p.qty }}"
+    data-url="{{ url_for('product_detail', product_uuid=p.uuid) }}"
+    data-cart="{{ url_for('add_to_cart', product_id=p.id) }}">
+    <div class="media-wrap">
+        <a class="card-media" href="{{ url_for('product_detail', product_uuid=p.uuid) }}" aria-label="{{ p.name }}">
+            {{ img(p) }}
+            {% if not p.in_stock %}<span class="tag tag-out">Sold out</span>
+            {% elif p.discount %}<span class="tag tag-sale">-{{ p.discount }}%</span>{% endif %}
+        </a>
+        {% if quick %}<button type="button" class="card-quick" data-quick>Quick view</button>{% endif %}
+    </div>
+    <div class="card-body">
+        <h3><a href="{{ url_for('product_detail', product_uuid=p.uuid) }}">{{ p.name }}</a></h3>
+        <p class="price">
+            {% if p.discount %}<s>{{ p.old_price|naira }}</s>{% endif %}
+            <b>{{ p.price|naira }}</b>
+        </p>
+    </div>
+</article>
+{% endmacro %}
+
+{% macro field(f, rows=None) %}
+<div class="field">
+    {{ f.label }}
+    {% if rows %}{{ f(rows=rows) }}{% else %}{{ f() }}{% endif %}
+    {% for e in f.errors %}<span class="err">{{ e }}</span>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro password(f, strength=False) %}
+{% set attrs = {'data-strength': '1'} if strength else {} %}
+<div class="field">
+    {{ f.label }}
+    <div class="pass">
+        {{ f(**attrs) }}
+        <button type="button" data-toggle-pass>Show</button>
+    </div>
+    {% for e in f.errors %}<span class="err">{{ e }}</span>{% endfor %}
+    {% if strength %}
+    <div class="strength" data-level="0">
+        <div class="bars"><i></i><i></i><i></i><i></i></div>
+        <ul>
+            <li data-rule="len">8 to 15 characters</li>
+            <li data-rule="upper">One uppercase letter</li>
+            <li data-rule="digit">One number</li>
+            <li data-rule="special">One special character</li>
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% macro check(f) %}
+<label class="check">{{ f() }}<span>{{ f.label.text }}</span></label>
+{% for e in f.errors %}<span class="err">{{ e }}</span>{% endfor %}
+{% endmacro %}
+
+{% macro auth_art(heading) %}
+<div class="auth-art live">
+    <span class="orb o1"></span>
+    <span class="orb o2"></span>
+    <span class="orb o3"></span>
+    <div class="float f1" data-parallax="26">{{ icon('shades') }}</div>
+    <div class="float f2" data-parallax="-34">{{ icon('watch') }}</div>
+    <div class="float f3" data-parallax="22">{{ icon('cap') }}</div>
+    <div class="float f4" data-parallax="-24">{{ icon('bag') }}</div>
+    <div class="auth-copy">
+        <p class="label">God's Plan Waylife</p>
+        <h1 data-split>{{ heading }}</h1>
+        <p class="swap"><span data-words="Drip|Dope|Swag|Aura|Waylife">Drip</span></p>
+    </div>
+</div>
+{% endmacro %}

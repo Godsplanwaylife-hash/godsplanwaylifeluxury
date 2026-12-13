@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_shop.html" import img %}
+
+{% block content %}
+<section class="page-head">
+    <p class="label">Waylife originals</p>
+    <h1 data-split>Unreleased</h1>
+    <p>Our own brand pieces, dropping soon. Get a first look before the release.</p>
+</section>
+
+<section class="section section-tight">
+    {% if Unreleased %}
+    <div class="grid">
+        {% for item in Unreleased %}
+        <article class="card reveal">
+            <div class="media-wrap">
+                <div class="card-media">
+                    {{ img(item) }}
+                    <span class="tag tag-soon">Coming soon</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3>{{ item.name }}</h3>
+                <p class="price"><b>${{ item.price }}</b></p>
+            </div>
+            <p class="card-desc">{{ item.discription }}</p>
+            <button type="button" class="btn btn-ghost btn-block" data-toast="Pre-orders are not open yet. Check back soon.">{{ item.button }}</button>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <h2>Nothing here yet.</h2>
+        <p class="muted">New Waylife drops will appear here first.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

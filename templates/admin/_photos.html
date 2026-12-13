@@ -1,0 +1,24 @@
+{% macro photos(form, item) %}
+<div class="field">
+    <label>Photos (up to 3)</label>
+    <div class="photo-grid">
+        {% for n in (1, 2, 3) %}
+        {% set photo = form['photo' ~ n] %}
+        {% set remove = form['remove' ~ n] %}
+        {% set existing = item.images[n - 1] if item and item.images|length >= n else None %}
+        <div class="photo-slot {{ 'has' if existing }}" data-slot>
+            <label class="photo-drop">
+                {{ photo(class="photo-input", accept="image/*") }}
+                <img class="photo-preview" alt="" {% if existing %}src="{{ url_for('static', filename=existing|imgpath) }}"{% else %}hidden{% endif %}>
+                <span class="photo-hint"><b>{{ 'Main photo' if n == 1 else 'Photo ' ~ n }}</b>Click or drop an image</span>
+            </label>
+            {% if existing %}
+            <label class="photo-remove">{{ remove() }} Remove</label>
+            {% endif %}
+            {% for e in photo.errors %}<span class="form-error">{{ e }}</span>{% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+    <span class="muted">The first photo is the main one. The others show on the full details page.</span>
+</div>
+{% endmacro %}

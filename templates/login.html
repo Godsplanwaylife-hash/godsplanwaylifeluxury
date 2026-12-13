@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_shop.html" import field, password, check, auth_art %}
+
+{% block content %}
+<section class="auth">
+    {{ auth_art("Welcome back.") }}
+    <div class="auth-form">
+        <p class="label">Member login</p>
+        <h2 class="form-title">Log in</h2>
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+            {{ field(form.email) }}
+            {{ password(form.password) }}
+            <div class="form-line">
+                {{ check(form.remember) }}
+                <a href="{{ url_for('forgot') }}" class="link">Forgot password?</a>
+            </div>
+            {{ form.submit(class="btn btn-primary btn-block magnetic") }}
+        </form>
+        <p class="muted switch">New here? <a href="{{ url_for('register') }}" class="link">Create an account</a></p>
+    </div>
+</section>
+{% endblock %}
