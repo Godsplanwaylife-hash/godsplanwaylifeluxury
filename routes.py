@@ -506,7 +506,7 @@ def preorder_link(item):
     if not number:
         return '#'
     text = (f"Hello {BRAND}! I would like to pre-order this unreleased piece:\n\n"
-            f"{item.name}\nPrice: ₦{item.price:,}\nRef: {item.short_id}\n\n"
+            f"{item.name}\nPrice: ${item.price:,}\nRef: {item.short_id}\n\n"
             "Please tell me how to pay and when it will be ready.")
     return f"https://wa.me/{number}?text={quote(text)}"
 

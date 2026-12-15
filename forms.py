@@ -79,7 +79,7 @@ class ProductForm(PhotoMixin, FlaskForm):
 
 class UnreleasedForm(PhotoMixin, FlaskForm):
     name = StringField('Name', validators=[DataRequired(), Length(max=120)])
-    price = IntegerField('Price (₦)', validators=[InputRequired(), NumberRange(min=1)])
+    price = IntegerField('Price ($)', validators=[InputRequired(), NumberRange(min=1)])
     qty = IntegerField('Quantity available', validators=[InputRequired(), NumberRange(min=0)])
     description = TextAreaField('Description', validators=[DataRequired()])
     button = StringField('Button text', default='Pre Order', validators=[DataRequired(), Length(max=40)])

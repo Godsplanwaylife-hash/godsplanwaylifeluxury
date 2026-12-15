@@ -21,7 +21,7 @@
             </div>
             <div class="card-body">
                 <h3>{{ item.name }}</h3>
-                <p class="price"><b>{{ item.price|naira }}</b></p>
+                <p class="price"><b>${{ item.price }}</b></p>
             </div>
             <p class="card-desc">{{ item.discription }}</p>
             <a class="btn btn-ghost btn-block" href="{{ preorder_link(item) }}" target="_blank" rel="noopener">{{ item.button }}</a>
