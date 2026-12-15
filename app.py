@@ -11,8 +11,13 @@ load_dotenv()
 
 app = Flask(__name__)
 
+db_url = os.environ.get("DATABASE_URL", "sqlite:///store.db")
+if db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql://", 1)
+
 app.config['SECRET_KEY'] = os.environ.get("SECRET_KEY")
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///store.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = db_url
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {"pool_pre_ping": True, "pool_recycle": 280}
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 app.config['MAIL_SERVER'] = os.environ.get("MAIL_SERVER", "smtp-relay.brevo.com")
 app.config['MAIL_PORT'] = int(os.environ.get("MAIL_PORT", 2525))
