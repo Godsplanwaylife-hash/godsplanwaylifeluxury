@@ -14,10 +14,13 @@ app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get("SECRET_KEY")
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///store.db'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
-app.config['MAIL_SERVER'] = os.environ.get("MAIL_SERVER", "smtp.gmail.com")
-app.config['MAIL_PORT'] = int(os.environ.get("MAIL_PORT", 465))
+app.config['MAIL_SERVER'] = os.environ.get("MAIL_SERVER", "smtp-relay.brevo.com")
+app.config['MAIL_PORT'] = int(os.environ.get("MAIL_PORT", 2525))
 app.config['MAIL_USERNAME'] = os.environ.get("MAIL_USERNAME")
 app.config['MAIL_PASSWORD'] = os.environ.get("MAIL_PASSWORD")
+app.config['BREVO_API_KEY'] = os.environ.get("BREVO_API_KEY")
+app.config['MAIL_SENDER'] = os.environ.get("MAIL_SENDER")
+app.config['MAIL_ADMIN'] = os.environ.get("MAIL_ADMIN")
 app.config['WHATSAPP_NUMBER'] = os.environ.get('WHATSAPP_NUMBER', '2349131709489')
 
 db = SQLAlchemy(app)

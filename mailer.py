@@ -1,5 +1,8 @@
+import json
 import smtplib
 import threading
+import urllib.error
+import urllib.request
 from email.message import EmailMessage
 from email.utils import formataddr
 from html import escape
@@ -7,19 +10,61 @@ from html import escape
 from flask import current_app
 
 BRAND = "God's Plan Waylife Luxury"
+BREVO_API_URL = "https://api.brevo.com/v3/smtp/email"
 
 
 def money(amount):
     return f"₦{amount:,}"
 
 
+def sender_address():
+    """The From address. With Brevo this must be a sender you verified in Brevo."""
+    cfg = current_app.config
+    return cfg.get('MAIL_SENDER') or cfg.get('MAIL_DEFAULT_SENDER') or cfg.get('MAIL_USERNAME')
+
+
 def mail_configured():
-    return bool(current_app.config.get('MAIL_USERNAME') and current_app.config.get('MAIL_PASSWORD'))
+    cfg = current_app.config
+    if cfg.get('BREVO_API_KEY'):
+        return bool(sender_address())
+    return bool(cfg.get('MAIL_USERNAME') and cfg.get('MAIL_PASSWORD'))
 
 
-def deliver(settings, message):
+def deliver_api(settings, to, subject, text, html):
+    """Brevo HTTP API. Uses port 443, so it works on Render's free plan (which blocks SMTP)."""
+    payload = {
+        "sender": {"name": BRAND, "email": settings['sender']},
+        "to": [{"email": to}],
+        "subject": subject,
+        "textContent": text,
+    }
+    if html:
+        payload["htmlContent"] = html
+    request = urllib.request.Request(
+        BREVO_API_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"api-key": settings['api_key'], "content-type": "application/json", "accept": "application/json"},
+        method="POST",
+    )
     try:
-        with smtplib.SMTP_SSL(settings['MAIL_SERVER'], settings['MAIL_PORT'], timeout=15) as server:
+        with urllib.request.urlopen(request, timeout=20):
+            return True
+    except urllib.error.HTTPError as error:
+        print(f"[mail] Brevo refused: {error.code} {error.read().decode('utf-8', 'ignore')}")
+    except Exception as error:
+        print(f"[mail] could not send: {error}")
+    return False
+
+
+def deliver_smtp(settings, message):
+    try:
+        port = int(settings['MAIL_PORT'] or 587)
+        if port == 465:
+            server = smtplib.SMTP_SSL(settings['MAIL_SERVER'], port, timeout=20)
+        else:
+            server = smtplib.SMTP(settings['MAIL_SERVER'], port, timeout=20)
+            server.starttls()
+        with server:
             server.login(settings['MAIL_USERNAME'], settings['MAIL_PASSWORD'])
             server.send_message(message)
         return True
@@ -29,24 +74,32 @@ def deliver(settings, message):
 
 
 def send_email(to, subject, text, html=None, wait=True):
-    settings = {key: current_app.config.get(key) for key in ('MAIL_SERVER', 'MAIL_PORT', 'MAIL_USERNAME', 'MAIL_PASSWORD')}
+    cfg = current_app.config
 
     if not mail_configured():
         print(f"\n[mail not configured] To: {to}\nSubject: {subject}\n{text}\n")
         return False
 
-    message = EmailMessage()
-    message['Subject'] = subject
-    message['From'] = formataddr((BRAND, settings['MAIL_USERNAME']))
-    message['To'] = to
-    message.set_content(text)
-    if html:
-        message.add_alternative(html, subtype='html')
+    sender = sender_address()
 
+    if cfg.get('BREVO_API_KEY'):
+        job = (deliver_api, ({'api_key': cfg['BREVO_API_KEY'], 'sender': sender}, to, subject, text, html))
+    else:
+        settings = {key: cfg.get(key) for key in ('MAIL_SERVER', 'MAIL_PORT', 'MAIL_USERNAME', 'MAIL_PASSWORD')}
+        message = EmailMessage()
+        message['Subject'] = subject
+        message['From'] = formataddr((BRAND, sender))
+        message['To'] = to
+        message.set_content(text)
+        if html:
+            message.add_alternative(html, subtype='html')
+        job = (deliver_smtp, (settings, message))
+
+    function, args = job
     if wait:
-        return deliver(settings, message)
+        return function(*args)
 
-    threading.Thread(target=deliver, args=(settings, message), daemon=True).start()
+    threading.Thread(target=function, args=args, daemon=True).start()
     return True
 
 
@@ -78,7 +131,7 @@ def order_rows(lines):
 
 def admin_address():
     """Store notifications go to MAIL_ADMIN if set, otherwise to the shop's own Gmail."""
-    return current_app.config.get('MAIL_ADMIN') or current_app.config.get('MAIL_USERNAME')
+    return current_app.config.get('MAIL_ADMIN') or sender_address()
 
 
 # ---------------------------------------------------------------- customer emails

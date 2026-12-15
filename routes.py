@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import os
 import secrets
 import time
 from urllib.parse import quote
@@ -174,6 +175,12 @@ def verify():
 
             user = User(full_name=pending['full_name'], email=pending['email'], gender=pending['gender'])
             user.password_hash = pending['password_hash']
+
+            # The Gmail in ADMIN_EMAIL becomes admin automatically when it signs up.
+            admin_email = (os.environ.get('ADMIN_EMAIL') or '').strip().lower()
+            if admin_email and user.email == admin_email:
+                user.is_admin = True
+
             db.session.add(user)
             db.session.commit()
 
@@ -486,11 +493,30 @@ def checkout():
     return render_template('checkout.html', title="Checkout", cart_items=cart_items, total=total, form=form)
 
 
-def whatsapp_link(order):
-    """A wa.me link that opens the brand's WhatsApp with the order already typed in."""
+def whatsapp_number():
     number = ''.join(ch for ch in (current_app.config.get('WHATSAPP_NUMBER') or '') if ch.isdigit())
     if number.startswith('0'):          # 0913... -> 234913...
         number = '234' + number[1:]
+    return number
+
+
+def preorder_link(item):
+    """WhatsApp link for the Pre Order button on an unreleased piece."""
+    number = whatsapp_number()
+    if not number:
+        return '#'
+    text = (f"Hello {BRAND}! I would like to pre-order this unreleased piece:\n\n"
+            f"{item.name}\nPrice: ₦{item.price:,}\nRef: {item.short_id}\n\n"
+            "Please tell me how to pay and when it will be ready.")
+    return f"https://wa.me/{number}?text={quote(text)}"
+
+
+app.jinja_env.globals['preorder_link'] = preorder_link
+
+
+def whatsapp_link(order):
+    """A wa.me link that opens the brand's WhatsApp with the order already typed in."""
+    number = whatsapp_number()
     if not number:
         return None
     lines = "\n".join(f"- {i.quantity} x {i.product_name} (₦{i.subtotal:,})" for i in order.items)

@@ -5,7 +5,7 @@
 <section class="page-head">
     <p class="label">Waylife originals</p>
     <h1 data-split>Unreleased</h1>
-    <p>Our own brand pieces, dropping soon. Get a first look before the release.</p>
+    <p>Our own brand pieces, dropping soon. Get a first look and pre-order before the release.</p>
 </section>
 
 <section class="section section-tight">
@@ -21,10 +21,10 @@
             </div>
             <div class="card-body">
                 <h3>{{ item.name }}</h3>
-                <p class="price"><b>${{ item.price }}</b></p>
+                <p class="price"><b>{{ item.price|naira }}</b></p>
             </div>
             <p class="card-desc">{{ item.discription }}</p>
-            <button type="button" class="btn btn-ghost btn-block" data-toast="Pre-orders are not open yet. Check back soon.">{{ item.button }}</button>
+            <a class="btn btn-ghost btn-block" href="{{ preorder_link(item) }}" target="_blank" rel="noopener">{{ item.button }}</a>
         </article>
         {% endfor %}
     </div>

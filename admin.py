@@ -8,8 +8,39 @@ from app import db
 from models import Product, UnreleasedProduct, User, Order, utcnow
 from forms import ProductForm, UnreleasedForm, DeleteForm, ActionForm
 from mailer import send_order_paid, send_order_delivered
+from uploads import save_upload, delete_upload
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
+
+
+PHOTO_SLOTS = (('photo1', 'remove1', 'image'),
+               ('photo2', 'remove2', 'image2'),
+               ('photo3', 'remove3', 'image3'))
+
+
+def fill_item(form, item, fields):
+    """Copy only the real text/number fields, then save the up-to-3 uploaded photos."""
+    for name in fields:
+        setattr(item, name, getattr(form, name).data)
+
+    for field_name, remove_name, column in PHOTO_SLOTS:
+        old = getattr(item, column)
+        if getattr(form, remove_name).data and old:
+            delete_upload(old)
+            setattr(item, column, None)
+        new = save_upload(getattr(form, field_name).data)
+        if new:
+            delete_upload(getattr(item, column))
+            setattr(item, column, new)
+
+
+def delete_photos(item):
+    for column in ('image', 'image2', 'image3'):
+        delete_upload(getattr(item, column))
+
+
+PRODUCT_FIELDS = ('name', 'price', 'old_price', 'qty', 'description', 'button')
+UNRELEASED_FIELDS = ('name', 'price', 'qty', 'description', 'button')
 
 
 def admin_required(view):
@@ -57,7 +88,7 @@ def product_new():
     form = ProductForm()
     if form.validate_on_submit():
         product = Product()
-        form.populate_obj(product)
+        fill_item(form, product, PRODUCT_FIELDS)
         db.session.add(product)
         db.session.commit()
         flash('Product added.', 'success')
@@ -71,11 +102,11 @@ def product_edit(product_id):
     product = db.get_or_404(Product, product_id)
     form = ProductForm(obj=product)
     if form.validate_on_submit():
-        form.populate_obj(product)
+        fill_item(form, product, PRODUCT_FIELDS)
         db.session.commit()
         flash('Product updated.', 'success')
         return redirect(url_for('admin.products'))
-    return render_template('admin/product_form.html', form=form, title='Edit product')
+    return render_template('admin/product_form.html', form=form, title='Edit product', item=product)
 
 
 @admin_bp.route('/products/<int:product_id>/delete', methods=['POST'])
@@ -84,6 +115,7 @@ def product_delete(product_id):
     form = DeleteForm()
     if form.validate_on_submit():
         product = db.get_or_404(Product, product_id)
+        delete_photos(product)
         db.session.delete(product)
         db.session.commit()
         flash('Product deleted.', 'success')
@@ -103,7 +135,7 @@ def unreleased_new():
     form = UnreleasedForm()
     if form.validate_on_submit():
         item = UnreleasedProduct()
-        form.populate_obj(item)
+        fill_item(form, item, UNRELEASED_FIELDS)
         db.session.add(item)
         db.session.commit()
         flash('Unreleased item added.', 'success')
@@ -117,11 +149,11 @@ def unreleased_edit(item_id):
     item = db.get_or_404(UnreleasedProduct, item_id)
     form = UnreleasedForm(obj=item)
     if form.validate_on_submit():
-        form.populate_obj(item)
+        fill_item(form, item, UNRELEASED_FIELDS)
         db.session.commit()
         flash('Unreleased item updated.', 'success')
         return redirect(url_for('admin.unreleased'))
-    return render_template('admin/unreleased_form.html', form=form, title='Edit unreleased item')
+    return render_template('admin/unreleased_form.html', form=form, title='Edit unreleased item', item=item)
 
 
 @admin_bp.route('/unreleased/<int:item_id>/delete', methods=['POST'])
@@ -130,6 +162,7 @@ def unreleased_delete(item_id):
     form = DeleteForm()
     if form.validate_on_submit():
         item = db.get_or_404(UnreleasedProduct, item_id)
+        delete_photos(item)
         db.session.delete(item)
         db.session.commit()
         flash('Unreleased item deleted.', 'success')
