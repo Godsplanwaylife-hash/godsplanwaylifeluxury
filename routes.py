@@ -538,3 +538,9 @@ def order_pay(order_id):
 
     return render_template('order_pay.html', title=f"Order #{order.id}", order=order,
                            whatsapp_url=whatsapp_link(order), autogo=request.args.get('go') == '1')
+
+
+
+ @app.route('/google1234abcd.html')
+def google_verify():
+    return app.send_static_file('google1234abcd.html')
