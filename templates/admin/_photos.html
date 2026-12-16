@@ -7,11 +7,12 @@
         {% set remove = form['remove' ~ n] %}
         {% set existing = item.images[n - 1] if item and item.images|length >= n else None %}
         <div class="photo-slot {{ 'has' if existing }}" data-slot>
-            <label class="photo-drop">
+            <label class="photo-drop" for="{{ photo.id }}">
                 {{ photo(class="photo-input", accept="image/*") }}
                 <img class="photo-preview" alt="" {% if existing %}src="{{ url_for('static', filename=existing|imgpath) }}"{% else %}hidden{% endif %}>
-                <span class="photo-hint"><b>{{ 'Main photo' if n == 1 else 'Photo ' ~ n }}</b>Click or drop an image</span>
+                <span class="photo-hint"><b>{{ 'Main photo' if n == 1 else 'Photo ' ~ n }}</b>Tap to add</span>
             </label>
+            <label class="photo-pick" for="{{ photo.id }}">Choose photo</label>
             {% if existing %}
             <label class="photo-remove">{{ remove() }} Remove</label>
             {% endif %}
