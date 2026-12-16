@@ -2,7 +2,7 @@ import os
 
 import click
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, session
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_login import LoginManager
@@ -47,7 +47,10 @@ from admin import admin_bp
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    user = db.session.get(User, int(user_id))
+    if user and user.session_token and session.get('sid') != user.session_token:
+        return None
+    return user
 
 
 app.register_blueprint(admin_bp)

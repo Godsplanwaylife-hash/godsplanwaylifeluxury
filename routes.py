@@ -15,6 +15,40 @@ from mailer import (send_code, send_welcome, send_password_changed, send_login_a
                     send_order_confirmation, send_admin_new_order, send_admin_new_user,
                     send_admin_stock_alert, mail_configured, BRAND)
 
+from datetime import datetime, timedelta, timezone
+
+SESSION_IDLE_MINUTES = 30
+
+
+def now_utc():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def start_session(user):
+    token = secrets.token_hex(16)
+    user.session_token = token
+    user.last_seen = now_utc()
+    db.session.commit()
+    session['sid'] = token
+    login_user(user)
+
+
+def has_active_session(user):
+    return bool(
+        user.session_token and user.last_seen
+        and now_utc() - user.last_seen < timedelta(minutes=SESSION_IDLE_MINUTES)
+    )
+
+
+@app.before_request
+def keep_session_alive():
+    if request.endpoint == 'static' or not current_user.is_authenticated:
+        return
+    now = now_utc()
+    if not current_user.last_seen or now - current_user.last_seen > timedelta(minutes=1):
+        current_user.last_seen = now
+        db.session.commit()
+
 CODE_TTL = 600
 CODE_COOLDOWN = 30
 MAX_ATTEMPTS = 5
@@ -188,7 +222,7 @@ def verify():
             session.pop('pending_user', None)
             send_welcome(user.email, user.full_name)
             send_admin_new_user(user.full_name, user.email)
-            login_user(user)
+            start_session(user)
 
             flash(f"Email verified. Welcome to Waylife, {user.full_name}!", "success")
             return redirect(url_for('product'))
@@ -235,7 +269,11 @@ def login():
             flash("Invalid email or password.", "danger")
             return render_template('login.html', title="Log in", form=form)
 
-        login_user(user, remember=bool(form.remember.data))
+        if has_active_session(user):
+            flash("This account is already logged in on another device. Log out there first, or try again in 30 minutes.", "warning")
+            return render_template('login.html', title="Log in", form=form)
+
+        start_session(user)
         if NOTIFY_ON_LOGIN:
             send_login_alert(user.email, user.full_name)
 
@@ -251,6 +289,11 @@ def login():
 
 @app.route('/logout')
 def logout():
+    if current_user.is_authenticated:
+        current_user.session_token = None
+        current_user.last_seen = None
+        db.session.commit()
+    session.pop('sid', None)
     logout_user()
     flash("You have been logged out.", "success")
     return redirect(url_for('login'))
@@ -304,6 +347,8 @@ def reset():
 
             if user:
                 user.set_password(form.password.data)
+                user.session_token = None
+                user.last_seen = None
                 db.session.commit()
                 send_password_changed(user.email, user.full_name)
 

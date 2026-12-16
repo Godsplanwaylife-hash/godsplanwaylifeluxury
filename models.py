@@ -92,6 +92,8 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     is_admin = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    session_token = db.Column(db.String(64), nullable=True)
+    last_seen = db.Column(db.DateTime, nullable=True)
 
     orders = db.relationship('Order', back_populates='user')
 
