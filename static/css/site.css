@@ -862,7 +862,7 @@ section.empty { padding-inline: var(--pad); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .thumb:hover { opacity: 1; transform: translateY(-3px); }
 .thumb.on { opacity: 1; border-color: var(--ink); }
-.ref { font-size: 11px; letter-spacing: 0.05em; word-break: break-all; }
+.ref { font-size: 11px; letter-spacing: 0.05em; overflow-wrap: break-word; }
 
 .cart-row { transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); }
 .cart-row.gone { opacity: 0; transform: translateX(-30px); }
@@ -1305,7 +1305,7 @@ body.home .pin-img .ph { color: rgba(14, 14, 14, 0.15); background: none; }
     .hero-pins { display: none; }
 }
 
-h1, h2, h3 { overflow-wrap: anywhere; }
+h1, h2, h3 { overflow-wrap: break-word; }
 .nav-logo { flex: none; }
 .section-head { flex-wrap: wrap; }
 
@@ -1396,7 +1396,7 @@ img, svg, video, canvas { max-width: 100%; }
 /* grid and flex children may shrink, so long words never push the page sideways */
 .grid > *, .cart > *, .cart-row > *, .detail > *, .auth > *, .modal-box > *, .hero-foot > *,
 .toolbar > *, .section-head > *, .brand-defs > *, .pillars > *, .footer-top > * { min-width: 0; }
-.cats a { gap: 12px; overflow-wrap: anywhere; }
+.cats a { gap: 12px; overflow-wrap: break-word; }
 .cats a i { flex: none; }
 
 @media (max-width: 900px) {
@@ -1534,154 +1534,6 @@ img, svg, video, canvas { max-width: 100%; }
 
 
 
-
-
-/* =====================================================================
-   MOBILE RESPONSIVE LAYER - every phone (280px to 900px), portrait + landscape
-   Paste this at the very END of your stylesheet.
-   ===================================================================== */
-
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-img, svg, video, canvas { max-width: 100%; }
-
-/* grid and flex children may shrink, so long words never push the page sideways */
-.grid > *, .cart > *, .cart-row > *, .detail > *, .auth > *, .modal-box > *, .hero-foot > *,
-.toolbar > *, .section-head > *, .brand-defs > *, .pillars > *, .footer-top > * { min-width: 0; }
-.cats a { gap: 12px; overflow-wrap: anywhere; }
-.cats a i { flex: none; }
-
-@media (max-width: 900px) {
-    :root { --pad: clamp(16px, 4.6vw, 28px); }
-
-    /* iPhones zoom into any field under 16px, so keep them at 16px */
-    input, select, textarea { font-size: 16px; }
-
-    /* comfortable finger targets (44px) */
-    .btn, .chip, .select, .stepper button, .pass button { min-height: 44px; }
-    .burger { width: 44px; height: 44px; }
-
-    .nav { padding-top: max(12px, env(safe-area-inset-top)); }
-    .nav-logo { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .nav-actions { flex: none; }
-
-    /* full-screen menu: scrolls on short phones, stays centred on tall ones */
-    .menu { height: 100vh; height: 100dvh; overflow-y: auto; justify-content: flex-start; padding-top: 96px; padding-bottom: max(var(--pad), env(safe-area-inset-bottom)); overscroll-behavior: contain; }
-    .menu > :first-child { margin-top: auto; }
-    .menu > :last-child { margin-bottom: auto; }
-    .menu a { font-size: clamp(30px, 9vw, 56px); padding: 6px 0; }
-
-    .hero h1 { overflow-wrap: break-word; }
-    .hero-cta .btn { min-width: 0; }
-
-    /* shop */
-    .toolbar .select { flex: 1 1 150px; }
-    .toolbar .chip { flex: 0 0 auto; }
-    .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 30px 14px; }
-    .rail .card { flex-basis: min(280px, 76vw); }
-
-    /* product page */
-    .detail-media { cursor: auto; }
-    .detail-info { gap: 16px; width: 100%; }
-    .thumbs { overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-    .thumbs::-webkit-scrollbar { display: none; }
-    .thumb { flex: none; }
-    .buy .btn { flex: 1 1 auto; }
-
-    /* cart */
-    .summary { padding: 22px; }
-    .cart-sub { font-size: 20px; }
-
-    /* pop-up becomes a bottom sheet */
-    .modal { place-items: end center; padding: 0; }
-    .modal-box { width: 100%; max-height: 92vh; max-height: 92dvh; border-bottom: 0; }
-    .q-media { min-height: 200px; }
-
-    /* login / sign up */
-    .auth { min-height: 0; }
-    .auth-art { min-height: 260px; padding: 22px var(--pad); }
-    .auth-art.live { min-height: 300px; }
-    .auth-form { padding: 32px var(--pad) 48px; }
-
-    /* lighter on phone batteries */
-    .orb { filter: blur(40px); }
-    .orb.o3 { display: none; }
-
-    .toasts { bottom: max(12px, env(safe-area-inset-bottom)); }
-    .footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
-}
-
-/* taps do not hover, so skip the lift and shift effects that would stick */
-@media (hover: none) {
-    .pillar:hover { transform: none; }
-    .brand-word:hover .bw-way, .brand-word:hover .bw-life { transform: none; }
-    .pin:hover { transform: rotate(var(--r, -4deg)); }
-    .cats a:hover { padding-inline: 8px; }
-}
-
-/* narrow top bar: show only the cart icon and count */
-@media (max-width: 400px) {
-    .cart-pill { font-size: 0; gap: 6px; padding: 9px 12px; }
-    .cart-pill b { font-size: 12px; }
-    .nav-logo { font-size: 14px; }
-    .nav-actions { gap: 6px; }
-}
-
-/* big phones */
-@media (max-width: 430px) {
-    .btn { letter-spacing: 0.08em; padding-inline: 20px; }
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 10px; }
-    .card-body h3 { font-size: 17px; }
-    .price { font-size: 14px; }
-    .card-quick { font-size: 11px; padding: 10px 6px; letter-spacing: 0.04em; }
-    .tag { top: 8px; left: 8px; font-size: 10px; padding: 5px 10px; }
-    .section-head { gap: 12px; }
-    .footer nav { gap: 12px; }
-    .cart-row h3 { font-size: 19px; }
-    .field input, .field select, .field textarea { padding: 14px 16px; }
-}
-
-/* small phones: iPhone SE, Galaxy A, Redmi, Tecno, Infinix, Itel (360px and under) */
-@media (max-width: 360px) {
-    :root { --pad: 16px; }
-    .hero h1 { font-size: 28px; }
-    .hero-eyebrow { font-size: 9px; }
-    .form-title { font-size: 30px; }
-    .otp { gap: 4px; }
-    .otp input { font-size: 20px; border-radius: 8px; }
-    .cart-row { grid-template-columns: 72px 1fr; gap: 12px; }
-    .thumb { width: 56px; }
-    .pillar { padding: 20px; min-height: 200px; }
-    .brand-word { font-size: clamp(52px, 20vw, 80px); }
-    .strip span { padding: 0 16px; }
-    .stepper button { width: 40px; }
-    .summary { padding: 18px; }
-}
-
-/* very narrow (folded foldables, about 300px and under): one product per row */
-@media (max-width: 300px) {
-    .grid { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 340px) {
-    .nav-logo { font-size: 12px; }
-    .btn { padding-inline: 16px; font-size: 12px; }
-    .cats a { font-size: 24px; }
-    .auth-art h1 { font-size: 32px; }
-}
-
-/* phones held sideways */
-@media (max-height: 520px) and (orientation: landscape) {
-    .nav { position: static; }
-    .hero { padding: 28px var(--pad); }
-    .auth-art { display: none; }
-    .menu a { font-size: 26px; padding: 2px 0; }
-    .modal-box { max-height: 96vh; max-height: 96dvh; }
-    .band.live { min-height: 0; }
-    .band-inner { padding: 48px var(--pad); }
-    .section { padding-block: 40px; }
-    .brand { padding-block: 40px; }
-    .padding-safe, .hero, .section, .footer { padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad), env(safe-area-inset-right)); }
-}
 
 
 /* ---------- Order / WhatsApp payment page ---------- */
@@ -1722,7 +1574,7 @@ img, svg, video, canvas { max-width: 100%; }
 
 .summary .sum-row.small span:last-child {
     max-width: 60%;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 @media (prefers-reduced-motion: reduce) {

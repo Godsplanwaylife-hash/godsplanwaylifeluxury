@@ -32,7 +32,7 @@
 .stat-card { display: flex; flex-direction: column; gap: 10px; padding: 22px; background: var(--paper); border: 1.5px solid var(--ink); }
 .stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.22em; color: var(--mute); }
 .stat-value { font-family: var(--display); font-size: 36px; font-weight: 800; }
-.stat-small { font-size: 15px; word-break: break-all; }
+.stat-small { font-size: 15px; overflow-wrap: break-word; }
 
 .admin-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
 .admin-panel { padding: 26px; margin-bottom: 16px; background: var(--paper); border: 1.5px solid var(--ink); }
@@ -150,7 +150,7 @@
 .admin-page > * { min-width: 0; }
 .admin-panel, .stat-card { min-width: 0; }
 .stock-list li > * { min-width: 0; }
-.stock-list li span:first-child { overflow-wrap: anywhere; }
+.stock-list li span:first-child { overflow-wrap: break-word; }
 
 @media (max-width: 900px) {
     /* menu strip: one swipeable row instead of three wrapped rows */
@@ -177,7 +177,7 @@
     .table-wrap { -webkit-overflow-scrolling: touch; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); }
     .admin-table { min-width: 560px; }
     .admin-table th, .admin-table td { padding: 12px 10px; }
-    .admin-table td { overflow-wrap: anywhere; }
+    .admin-table td { overflow-wrap: break-word; }
     .admin-table th, .admin-table td:first-child + td { white-space: nowrap; }
 
     .actions { flex-wrap: wrap; gap: 4px 16px; }
@@ -189,7 +189,7 @@
     .stat-card { padding: 16px; }
     .stat-value { font-size: 26px; }
     .stat-label { letter-spacing: 0.14em; }
-    .stat-value.stat-small { font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; word-break: normal; }
+    .stat-value.stat-small { font-size: 14px; line-height: 1.35; overflow-wrap: break-word; word-break: normal; }
 
     /* three photo boxes stay side by side so you see all of them at once */
     .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
