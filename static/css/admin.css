@@ -270,47 +270,27 @@
 .photo-hint, .photo-preview { pointer-events: none; }
 
 
-.photo-pick {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1.5px solid var(--ink);
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-}
-.photo-pick:hover { background: var(--ink); color: var(--bg); }
+/* The extra "Choose photo" button is not used; the photo box itself opens the picker */
+.photo-pick { display: none; }
 
-/* Phones and tablets: show the real file button instead of an invisible overlay
-   (iPhone Safari does not open the picker from the overlay). */
+/* Touch devices (iPhone, Android): same photo boxes as on a computer.
+   The file input is tucked away and the box (a label) opens it, which is the
+   method iPhone Safari supports best. Computers keep the old behaviour. */
 @media (hover: none) {
-    .photo-grid { grid-template-columns: 1fr; gap: 16px; }
-    .photo-drop {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        aspect-ratio: auto;
-        overflow: visible;
-        padding: 14px;
-        transform: none !important;
-    }
-    .photo-hint { position: static; order: -1; padding: 0; align-items: flex-start; text-align: left; }
-    .photo-preview { position: static; width: 100%; height: 180px; object-fit: cover; border-radius: 12px; }
-    .photo-preview[hidden] { display: none; }
     .photo-input {
-        position: static;
-        opacity: 1;
-        width: 100%;
-        height: auto;
-        padding: 10px 0;
-        font-size: 16px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        border: 0;
+        opacity: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        pointer-events: none;
         z-index: auto;
     }
-    .photo-slot.has .photo-hint { display: flex; }
-    .photo-pick { display: none; }
+    .photo-drop { transform: none !important; }
 }
