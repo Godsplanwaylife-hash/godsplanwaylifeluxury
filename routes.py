@@ -5,7 +5,8 @@ import secrets
 import time
 from urllib.parse import quote
 
-from flask import render_template, redirect, url_for, flash, request, session, jsonify, abort, current_app
+from flask import render_template, redirect, url_for, flash, request, session, jsonify, abort, current_app, Response
+from flask import url_for as flask_url_for
 from flask_login import login_user, logout_user, current_user
 from app import app, db
 from models import Product, UnreleasedProduct, User, Order, OrderItem
@@ -538,3 +539,30 @@ def order_pay(order_id):
 
     return render_template('order_pay.html', title=f"Order #{order.id}", order=order,
                            whatsapp_url=whatsapp_link(order), autogo=request.args.get('go') == '1')
+
+
+@app.route('/robots.txt')
+def robots():
+    return Response(f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {request.url_root}sitemap.xml\n",
+                    mimetype='text/plain')
+
+
+@app.route('/sitemap.xml')
+def sitemap():
+    urls = [url_for('home', _external=True), url_for('product', _external=True),
+            url_for('unreleased', _external=True)]
+    for item in db.session.scalars(db.select(Product)):
+        urls.append(url_for('product_detail', product_uuid=item.uuid, _external=True))
+    body = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
+    return Response(xml, mimetype='application/xml')
+
+
+def smart_url_for(endpoint, **values):
+    """Full web addresses (Cloudinary photos) are used as they are; local files go through /static."""
+    if endpoint == 'static' and str(values.get('filename', '')).startswith(('http://', 'https://')):
+        return values['filename']
+    return flask_url_for(endpoint, **values)
+
+
+app.jinja_env.globals['url_for'] = smart_url_for
