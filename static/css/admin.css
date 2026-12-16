@@ -268,3 +268,20 @@
 .photo-drop { isolation: isolate; }
 .photo-input { z-index: 5; cursor: pointer; }
 .photo-hint, .photo-preview { pointer-events: none; }
+
+
+.photo-pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.photo-pick:hover { background: var(--ink); color: var(--bg); }
