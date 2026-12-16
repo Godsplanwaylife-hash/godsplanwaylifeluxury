@@ -6,10 +6,14 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_login import LoginManager
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 load_dotenv()
 
 app = Flask(__name__)
+
+# Render sits behind a proxy: this makes links and the sitemap use https
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 
 db_url = os.environ.get("DATABASE_URL", "sqlite:///store.db")
 if db_url.startswith("postgres://"):
