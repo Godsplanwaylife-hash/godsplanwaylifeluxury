@@ -1,0 +1,15 @@
+# ---------- Phone app (PWA) - paste at the very bottom of routes.py ----------
+
+@app.route('/sw.js')
+def service_worker():
+    # Must be served from the site root so it can cover every page.
+    response = current_app.send_static_file('sw.js')
+    response.headers['Service-Worker-Allowed'] = '/'
+    response.headers['Cache-Control'] = 'no-cache'
+    response.headers['Content-Type'] = 'application/javascript'
+    return response
+
+
+@app.route('/offline')
+def offline():
+    return render_template('offline.html')

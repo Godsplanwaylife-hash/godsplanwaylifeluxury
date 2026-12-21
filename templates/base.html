@@ -11,6 +11,13 @@
     <meta property="og:title" content="{% if title %}{{ title }} · {% endif %}God's Plan Waylife Luxury">
     <meta property="og:description" content="Fashion, watches, shades and caps. Your style. Your statement.">
     <meta property="og:type" content="website">
+    <link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Waylife">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap">
@@ -96,5 +103,12 @@
         </div>
         <small>© <span id="year"></span> God's Plan Waylife. All rights reserved.</small>
     </footer>
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js');
+    });
+  }
+</script>
 </body>
 </html>
