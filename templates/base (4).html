@@ -108,7 +108,7 @@
     {% if request.blueprint != 'admin' %}
     {% set ep = request.endpoint %}
     <nav class="tb" aria-label="App menu">
-        <a class="{{ 'on' if ep in ('home', 'app_home') }}" href="{{ url_for('app_home') }}">
+        <a class="{{ 'on' if ep == 'home' }}" href="{{ url_for('home') }}">
             <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home
         </a>
         <a class="{{ 'on' if ep in ('product', 'product_detail', 'unreleased') }}" href="{{ url_for('product') }}">

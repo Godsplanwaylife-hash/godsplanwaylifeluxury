@@ -126,13 +126,6 @@ def get_cart_items():
     return cart_items, total
 
 
-@app.route('/')
-@app.route('/home')
-def home():
-    featured = db.session.scalars(db.select(Product).order_by(Product.id.desc()).limit(6)).all()
-    return render_template('home.html', title="Home Page", featured=featured)
-
-
 @app.route('/unreleased')
 def unreleased():
     items = db.session.scalars(db.select(UnreleasedProduct).order_by(UnreleasedProduct.id)).all()
@@ -612,9 +605,6 @@ def smart_url_for(endpoint, **values):
 
 app.jinja_env.globals['url_for'] = smart_url_for
 
-# ---------- App look: paste at the very bottom of routes.py ----------
-# (this REPLACES the earlier /app route text I gave you - delete that one if you pasted it)
-
 def wa_chat_link():
     return "https://wa.me/" + whatsapp_number() + "?text=" + quote(
         "Hello God's Plan Waylife Luxury, I would like to ask about your pieces.")
@@ -623,20 +613,12 @@ def wa_chat_link():
 app.jinja_env.globals['wa_chat_link'] = wa_chat_link
 
 
-# ---------- App look: paste at the very bottom of routes.py ----------
-# (this REPLACES the earlier /app route text I gave you - delete that one if you pasted it)
-
-def wa_chat_link():
-    return "https://wa.me/" + whatsapp_number() + "?text=" + quote(
-        "Hello God's Plan Waylife Luxury, I would like to ask about your pieces.")
+def is_phone():
+    ua = request.headers.get('User-Agent', '').lower()
+    return any(word in ua for word in ('iphone', 'android', 'mobile'))
 
 
-app.jinja_env.globals['wa_chat_link'] = wa_chat_link
-
-
-@app.route('/app')
-def app_home():
-    featured = db.session.scalars(db.select(Product).order_by(Product.id.desc()).limit(6)).all()
+def render_app_home(featured):
     drops = db.session.scalars(db.select(UnreleasedProduct).order_by(UnreleasedProduct.id.desc()).limit(3)).all()
     has_unreleased = bool(drops)
 
@@ -670,3 +652,24 @@ def app_home():
     news_key = "-".join(n['key'] for n in news)
     return render_template('app_home.html', title="Home", featured=featured, news=news, news_key=news_key,
                            has_unreleased=has_unreleased, first_name=first_name)
+
+
+@app.route('/')
+@app.route('/home')
+def home():
+    featured = db.session.scalars(db.select(Product).order_by(Product.id.desc()).limit(6)).all()
+
+    # Phones and the installed app get the app home. Add ?site=1 to see the full website on a phone.
+    if is_phone() and request.args.get('site') != '1':
+        response = app.make_response(render_app_home(featured))
+    else:
+        response = app.make_response(render_template('home.html', title="Home Page", featured=featured))
+
+    response.headers['Vary'] = 'User-Agent'
+    return response
+
+
+@app.route('/app')
+def app_home():
+    # old address: send everyone to the one home page
+    return redirect(url_for('home'))
