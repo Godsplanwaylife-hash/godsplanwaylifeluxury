@@ -22,12 +22,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
     {% if request.blueprint == 'admin' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
     {% endif %}
     <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %}{% if request.blueprint == 'admin' %} no-tabs{% endif %}">
     <div class="progress" id="progress"></div>
 
     <div class="ticker" aria-hidden="true">
@@ -103,6 +104,34 @@
         </div>
         <small>© <span id="year"></span> God's Plan Waylife. All rights reserved.</small>
     </footer>
+
+    {% if request.blueprint != 'admin' %}
+    {% set ep = request.endpoint %}
+    <nav class="tb" aria-label="App menu">
+        <a class="{{ 'on' if ep in ('home', 'app_home') }}" href="{{ url_for('app_home') }}">
+            <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home
+        </a>
+        <a class="{{ 'on' if ep in ('product', 'product_detail', 'unreleased') }}" href="{{ url_for('product') }}">
+            <svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Shop
+        </a>
+        <a class="mid" href="{{ wa_chat_link() }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+            <span class="tb-orb"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>Chat
+        </a>
+        <a class="{{ 'on' if ep in ('cart', 'checkout', 'order_pay') }}" href="{{ url_for('cart') }}">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6"/></svg>Cart
+            {% if cart_count %}<span class="cnt">{{ cart_count }}</span>{% endif %}
+        </a>
+        {% if current_user %}
+        <a href="{{ url_for('logout') }}" onclick="return confirm('Log out of your account?')">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile
+        </a>
+        {% else %}
+        <a class="{{ 'on' if ep in ('login', 'register', 'verify', 'forgot', 'reset') }}" href="{{ url_for('login') }}">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Log in
+        </a>
+        {% endif %}
+    </nav>
+    {% endif %}
     <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {

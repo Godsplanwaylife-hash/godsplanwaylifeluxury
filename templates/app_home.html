@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% from "_shop.html" import card, icon %}
+
+{% block body_class %}app-home{% endblock %}
+
+{% block content %}
+{% set latest = featured[0] if featured else None %}
+<div class="ah">
+
+  <header class="ah-top">
+    <div class="ah-hello">
+      <div class="ah-eyebrow">{% if first_name %}Welcome back{% else %}Hello, guest{% endif %}</div>
+      <h1>{% if first_name %}Hello, {{ first_name }}{% else %}Welcome{% endif %} 👋</h1>
+      <p>What do you want to wear today?</p>
+    </div>
+    <div class="ah-right">
+      <button type="button" class="ah-bell" id="bell" aria-label="Notifications" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+        <i id="bell-dot" hidden></i>
+      </button>
+      {% if first_name %}
+        <span class="ah-avatar" aria-hidden="true">{{ first_name[0]|upper }}</span>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="ah-hero">
+    <div class="ah-copy">
+      <div class="ah-eyebrow">The brand</div>
+      <h2>Your style. <span class="out">Your statement.</span></h2>
+      <p>Discover fashion that speaks before you do. Watches, shades, caps and our own Waylife pieces.</p>
+      <div class="ah-btns">
+        <a class="ah-pill" href="{{ url_for('product') }}">Shop now <span aria-hidden="true">→</span></a>
+        {% if not first_name %}<a class="ah-pill ghost" href="{{ url_for('register') }}">Sign up</a>{% endif %}
+      </div>
+    </div>
+    <div class="ah-art" aria-hidden="true">
+      <svg viewBox="0 0 170 170">
+        <path d="M28 36l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ece7dc"/>
+        <path d="M146 22l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#ece7dc"/>
+        <path d="M152 108l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ff4b1f"/>
+        <circle cx="18" cy="104" r="3" fill="#ece7dc" opacity=".6"/>
+        <path d="M62 62c0-22 12-32 23-32s23 10 23 32" fill="none" stroke="#ece7dc" stroke-width="6" stroke-linecap="round"/>
+        <path d="M44 60h82l8 86a8 8 0 0 1-8 9H44a8 8 0 0 1-8-9z" fill="#ece7dc"/>
+        <path d="M44 60h82l2 22H42z" fill="#0e0e0e" opacity=".08"/>
+        <path d="M66 92l8-14 11 10 11-10 8 14z" fill="#ff4b1f"/>
+        <rect x="66" y="92" width="38" height="6" rx="3" fill="#0e0e0e"/>
+        <circle cx="74" cy="77" r="2.6" fill="#0e0e0e"/><circle cx="85" cy="72" r="2.6" fill="#0e0e0e"/><circle cx="96" cy="77" r="2.6" fill="#0e0e0e"/>
+        <text x="85" y="133" text-anchor="middle" font-family="Syne, Arial Black, sans-serif" font-weight="800" font-size="28" fill="#0e0e0e">GP</text>
+        <rect x="68" y="140" width="34" height="3.5" rx="1.7" fill="#ff4b1f"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="ah-chat" aria-label="Welcome chat">
+    <div class="ah-msg">
+      <span class="ah-av">GP</span>
+      <div class="ah-bubble ai">Hi! Welcome to God's Plan Waylife Luxury. Let's find your fit!</div>
+    </div>
+    <div class="ah-msg me">
+      <div class="ah-bubble me">Show me your latest piece</div>
+      <span class="ah-av me">{% if first_name %}{{ first_name[0]|upper }}{% else %}<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>{% endif %}</span>
+    </div>
+    <div class="ah-answer">
+      <div class="ah-answer-row">
+        <div class="ah-answer-text">
+          {% if latest %}
+            <b>{{ latest.name }}</b>
+            Our newest piece, fresh in the collection.
+            <span>{{ latest.price|naira }}</span>
+          {% else %}
+            <b>New pieces are coming</b>
+            Check back soon, or pre-order from our unreleased collection.
+          {% endif %}
+        </div>
+        <div class="ah-thumb">
+          {% if latest and latest.image %}
+            <img src="{{ url_for('static', filename=latest.image|imgpath) }}" alt="{{ latest.name }}" loading="lazy" onerror="this.remove()">
+          {% else %}
+            <svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          {% endif %}
+        </div>
+      </div>
+      <div class="ah-chips">
+        {% if latest %}<a class="ah-chip" href="{{ url_for('product_detail', product_uuid=latest.uuid) }}">See details</a>{% else %}<a class="ah-chip" href="{{ url_for('product') }}">See shop</a>{% endif %}
+        <a class="ah-chip" href="{{ url_for('unreleased') }}">Pre-order</a>
+        <a class="ah-chip wa" href="{{ wa_chat_link() }}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  {% if not first_name %}
+  <section class="ah-join">
+    <div class="ah-eyebrow">Members</div>
+    <h3>Join the Waylife</h3>
+    <ul>
+      <li>Get updates on every order, by email</li>
+      <li>Pre-order the unreleased pieces first</li>
+      <li>Check out fast, pay on WhatsApp</li>
+    </ul>
+    <div class="ah-btns">
+      <a class="ah-pill dark" href="{{ url_for('register') }}">Sign up</a>
+      <a class="ah-pill line" href="{{ url_for('login') }}">Log in</a>
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="ah-head"><h3>Shop by category</h3><a href="{{ url_for('product') }}">See all</a></div>
+  <section class="ah-tiles">
+    <a class="ah-tile" href="{{ url_for('product') }}"><span class="ic">{{ icon('shades') }}</span>Shades</a>
+    <a class="ah-tile" href="{{ url_for('product') }}"><span class="ic">{{ icon('cap') }}</span>Caps</a>
+    <a class="ah-tile" href="{{ url_for('product') }}"><span class="ic">{{ icon('watch') }}</span>Watches</a>
+    <a class="ah-tile" href="{{ url_for('unreleased') }}"><span class="ic">{{ icon('bag') }}</span>Unreleased</a>
+  </section>
+
+  {% if featured %}
+  <div class="ah-head"><h3>New arrivals</h3><a href="{{ url_for('product') }}">View all</a></div>
+  <div class="rail" data-drag>
+    {% for p in featured %}{{ card(p, quick=False) }}{% endfor %}
+  </div>
+  {% endif %}
+
+  <a class="ah-drop" href="{{ url_for('unreleased') }}">
+    <div class="ah-eyebrow">Waylife originals</div>
+    <h3>Unreleased</h3>
+    <p>Our own pieces, dropping soon. See them first and pre-order on WhatsApp.</p>
+    <span class="ah-pill">See the drop <span aria-hidden="true">→</span></span>
+  </a>
+
+  <p class="ah-tag">God's Plan Waylife Luxury · Wear it with pride</p>
+</div>
+
+<div class="ah-sheet" id="sheet" hidden>
+  <div class="ah-sheet-bg" data-close></div>
+  <div class="ah-sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="ah-sheet-grip" aria-hidden="true"></div>
+    <div class="ah-sheet-head">
+      <h3 id="sheet-title">Notifications</h3>
+      <button type="button" class="ah-x" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="ah-news">
+      {% for n in news %}
+      <a class="ah-new {{ n.kind }}" href="{{ n.url }}">
+        <span class="ic">
+          {% if n.kind == 'order' %}<svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          {% elif n.kind == 'drop' %}<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+          {% elif n.kind == 'arrival' %}<svg viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>
+          {% else %}<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>{% endif %}
+        </span>
+        <span class="tx"><b>{{ n.title }}</b><small>{{ n.text }}</small></span>
+        <i aria-hidden="true">→</i>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var sheet = document.getElementById('sheet'), bell = document.getElementById('bell'), dot = document.getElementById('bell-dot');
+  var key = {{ news_key|tojson }}, seen = '';
+  try { seen = localStorage.getItem('waylife_seen') || ''; } catch (e) {}
+  if (seen !== key) dot.hidden = false;
+  function open() {
+    sheet.hidden = false; document.body.classList.add('lock');
+    dot.hidden = true;
+    try { localStorage.setItem('waylife_seen', key); } catch (e) {}
+  }
+  function close() { sheet.hidden = true; document.body.classList.remove('lock'); }
+  bell.addEventListener('click', open);
+  sheet.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
+})();
+</script>
+
+<div class="ah-sheet" id="sheet" hidden>
+  <div class="ah-sheet-bg" data-close></div>
+  <div class="ah-sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="ah-sheet-grip" aria-hidden="true"></div>
+    <div class="ah-sheet-head">
+      <h3 id="sheet-title">Notifications</h3>
+      <button type="button" class="ah-x" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="ah-news">
+      {% for n in news %}
+      <a class="ah-new {{ n.kind }}" href="{{ n.url }}">
+        <span class="ic">
+          {% if n.kind == 'order' %}<svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          {% elif n.kind == 'drop' %}<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+          {% elif n.kind == 'arrival' %}<svg viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>
+          {% else %}<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>{% endif %}
+        </span>
+        <span class="tx"><b>{{ n.title }}</b><small>{{ n.text }}</small></span>
+        <i aria-hidden="true">→</i>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var sheet = document.getElementById('sheet'), bell = document.getElementById('bell'), dot = document.getElementById('bell-dot');
+  var key = {{ news_key|tojson }}, seen = '';
+  try { seen = localStorage.getItem('waylife_seen') || ''; } catch (e) {}
+  if (seen !== key) dot.hidden = false;
+  function open() {
+    sheet.hidden = false; document.body.classList.add('lock');
+    dot.hidden = true;
+    try { localStorage.setItem('waylife_seen', key); } catch (e) {}
+  }
+  function close() { sheet.hidden = true; document.body.classList.remove('lock'); }
+  bell.addEventListener('click', open);
+  sheet.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
+})();
+</script>
+{% endblock %}

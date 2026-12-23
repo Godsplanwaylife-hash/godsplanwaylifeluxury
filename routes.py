@@ -611,3 +611,62 @@ def smart_url_for(endpoint, **values):
 
 
 app.jinja_env.globals['url_for'] = smart_url_for
+
+# ---------- App look: paste at the very bottom of routes.py ----------
+# (this REPLACES the earlier /app route text I gave you - delete that one if you pasted it)
+
+def wa_chat_link():
+    return "https://wa.me/" + whatsapp_number() + "?text=" + quote(
+        "Hello God's Plan Waylife Luxury, I would like to ask about your pieces.")
+
+
+app.jinja_env.globals['wa_chat_link'] = wa_chat_link
+
+
+# ---------- App look: paste at the very bottom of routes.py ----------
+# (this REPLACES the earlier /app route text I gave you - delete that one if you pasted it)
+
+def wa_chat_link():
+    return "https://wa.me/" + whatsapp_number() + "?text=" + quote(
+        "Hello God's Plan Waylife Luxury, I would like to ask about your pieces.")
+
+
+app.jinja_env.globals['wa_chat_link'] = wa_chat_link
+
+
+@app.route('/app')
+def app_home():
+    featured = db.session.scalars(db.select(Product).order_by(Product.id.desc()).limit(6)).all()
+    drops = db.session.scalars(db.select(UnreleasedProduct).order_by(UnreleasedProduct.id.desc()).limit(3)).all()
+    has_unreleased = bool(drops)
+
+    first_name = None
+    news = []
+
+    if current_user.is_authenticated:
+        if current_user.full_name:
+            first_name = current_user.full_name.split()[0]
+        orders = db.session.scalars(
+            db.select(Order).where(Order.user_id == current_user.id).order_by(Order.id.desc()).limit(3)
+        ).all()
+        for o in orders:
+            news.append({'kind': 'order', 'title': f"Order #{o.id}: {o.status_label}",
+                         'text': "Tap to see your order.", 'url': url_for('order_pay', order_id=o.id),
+                         'key': f"o{o.id}{o.status}"})
+    else:
+        news.append({'kind': 'guest', 'title': "Join the Waylife",
+                     'text': "Sign up to get order updates and pre-order first.",
+                     'url': url_for('register'), 'key': 'guest'})
+
+    for d in drops:
+        news.append({'kind': 'drop', 'title': f"Coming soon: {d.name}",
+                     'text': "Pre-order before the release.", 'url': url_for('unreleased'), 'key': f"d{d.id}"})
+
+    for p in featured[:3]:
+        news.append({'kind': 'arrival', 'title': f"New in: {p.name}",
+                     'text': f"Now in the collection, \u20a6{p.price:,}.",
+                     'url': url_for('product_detail', product_uuid=p.uuid), 'key': f"p{p.id}"})
+
+    news_key = "-".join(n['key'] for n in news)
+    return render_template('app_home.html', title="Home", featured=featured, news=news, news_key=news_key,
+                           has_unreleased=has_unreleased, first_name=first_name)
